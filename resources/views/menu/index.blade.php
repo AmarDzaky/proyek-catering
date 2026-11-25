@@ -38,9 +38,10 @@
                     @php
                         $imgKey = config('catering.menu_images.' . mb_strtolower(trim($m->nama_menu)));
                         $img = $imgKey ? config('catering.image_credits.' . $imgKey) : null;
+                        $thumb = $m->foto ?: ($img['file'] ?? null);
                     @endphp
                     <tr>
-                        <td data-label="Menu"><div style="display:flex;gap:12px;align-items:center">@if($img)<img src="{{ url('/images/' . $img['file']) }}" alt="" width="56" height="42" loading="lazy" style="width:56px;height:42px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:none"><strong>{{ $m->nama_menu }}</strong>@else<strong>{{ $m->nama_menu }}</strong>@endif</div></td>
+                        <td data-label="Menu"><div style="display:flex;gap:12px;align-items:center">@if($thumb)<img src="{{ $m->foto ? url('/' . $m->foto) : url('/images/' . $thumb) }}" alt="" width="56" height="42" loading="lazy" style="width:56px;height:42px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:none">@endif<strong>{{ $m->nama_menu }}</strong></div></td>
                         <td data-label="Jenis">{{ ucwords(str_replace('_',' ',$m->jenis)) }}</td>
                         <td data-label="Harga">Rp{{ number_format($m->harga_satuan, 0, ',', '.') }}</td>
                         <td data-label="Status">

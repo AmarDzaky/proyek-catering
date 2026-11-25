@@ -12,7 +12,7 @@ class Menu extends Model
 
     protected $table = 'menu';
 
-    protected $fillable = ['nama_menu', 'jenis', 'harga_satuan', 'tersedia'];
+    protected $fillable = ['nama_menu', 'jenis', 'harga_satuan', 'tersedia', 'foto'];
 
     protected function casts(): array
     {

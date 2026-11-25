@@ -22,7 +22,10 @@
                 @endphp
                 <article class="food-menu-card">
                     <div class="food-menu-image">
-                        @if($image)
+                        @if($pilihan->foto)
+                            <img src="{{ url('/' . $pilihan->foto) }}" alt="Foto {{ $pilihan->nama_menu }}" loading="lazy" width="700" height="500">
+                            <span>Foto menu</span>
+                        @elseif($image)
                             <img src="{{ url('/images/' . $image['file']) }}" alt="Referensi {{ $pilihan->nama_menu }}: {{ $image['title'] }}" loading="lazy" width="700" height="500">
                             <span>Referensi sajian</span>
                         @else

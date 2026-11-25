@@ -67,4 +67,55 @@ class MenuTest extends TestCase
 
         $this->assertDatabaseHas('menu', ['id' => $menu->id]);
     }
+
+    public function test_admin_can_upload_menu_photo(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->post('/menu', [
+                'nama_menu' => 'Menu Foto',
+                'jenis' => 'harian',
+                'harga_satuan' => '15000',
+                'tersedia' => '1',
+                'foto' => \Illuminate\Http\UploadedFile::fake()->image('menu.jpg', 100, 80),
+            ])->assertRedirect('/menu');
+
+        $menu = Menu::where('nama_menu', 'Menu Foto')->first();
+        $this->assertNotNull($menu->foto);
+        $this->assertStringStartsWith('images/menu/', $menu->foto);
+        $this->assertFileExists(public_path($menu->foto));
+
+        @unlink(public_path($menu->foto));
+    }
+
+    public function test_admin_can_replace_and_remove_menu_photo(): void
+    {
+        $menu = Menu::factory()->create(['foto' => 'images/menu/menu-old.jpg']);
+        // Berkas lama palsu agar penghapusan file tidak error.
+        @mkdir(public_path('images/menu'));
+        file_put_contents(public_path('images/menu/menu-old.jpg'), 'x');
+
+        $this->actingAs(User::factory()->create())
+            ->post("/menu/{$menu->id}", [
+                '_method' => 'PUT',
+                'nama_menu' => $menu->nama_menu,
+                'jenis' => $menu->jenis,
+                'harga_satuan' => '15000',
+                'foto' => \Illuminate\Http\UploadedFile::fake()->image('baru.png', 60, 60),
+            ])->assertRedirect('/menu');
+
+        $menu->refresh();
+        $this->assertStringStartsWith('images/menu/', $menu->foto);
+        $this->assertFileDoesNotExist(public_path('images/menu/menu-old.jpg'));
+
+        $this->post("/menu/{$menu->id}", [
+            '_method' => 'PUT',
+            'nama_menu' => $menu->nama_menu,
+            'jenis' => $menu->jenis,
+            'harga_satuan' => '15000',
+            'hapus_foto' => '1',
+        ])->assertRedirect('/menu');
+
+        $this->assertDatabaseHas('menu', ['id' => $menu->id, 'foto' => null]);
+        @unlink(public_path($menu->fresh()->foto ?? ''));
+    }
 }

@@ -39,8 +39,13 @@ class MenuController extends Controller
             // tersimpan sebagai INF dan 1e20 melewati kapasitas kolom.
             'harga_satuan' => ['required', 'numeric', 'min:0', 'max:99999999.99', 'decimal:0,2'],
             'tersedia' => ['sometimes', 'boolean'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
         $data['tersedia'] = $request->boolean('tersedia');
+
+        if ($request->hasFile('foto')) {
+            $data['foto'] = $this->simpanFoto($request->file('foto'));
+        }
 
         Menu::create($data);
 
@@ -61,12 +66,39 @@ class MenuController extends Controller
             // tersimpan sebagai INF dan 1e20 melewati kapasitas kolom.
             'harga_satuan' => ['required', 'numeric', 'min:0', 'max:99999999.99', 'decimal:0,2'],
             'tersedia' => ['sometimes', 'boolean'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
         $data['tersedia'] = $request->boolean('tersedia');
+
+        if ($request->hasFile('foto')) {
+            $this->hapusFotoLama($menu->foto);
+            $data['foto'] = $this->simpanFoto($request->file('foto'));
+        } elseif ($request->boolean('hapus_foto')) {
+            $this->hapusFotoLama($menu->foto);
+            $data['foto'] = null;
+        }
 
         $menu->update($data);
 
         return redirect('/menu')->with('ok', 'Menu berhasil diperbarui.');
+    }
+
+    /**
+     * Simpan foto unggahan ke public/images/menu (tanpa symlink storage).
+     */
+    private function simpanFoto($file): string
+    {
+        $nama = 'menu-' . bin2hex(random_bytes(8)) . '.' . strtolower($file->getClientOriginalExtension() ?: 'jpg');
+        $file->move(public_path('images/menu'), $nama);
+
+        return 'images/menu/' . $nama;
+    }
+
+    private function hapusFotoLama(?string $foto): void
+    {
+        if ($foto && str_starts_with($foto, 'images/menu/')) {
+            @unlink(public_path($foto));
+        }
     }
 
     public function toggleTersedia(Menu $menu)
