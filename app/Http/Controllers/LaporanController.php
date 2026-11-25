@@ -39,7 +39,18 @@ class LaporanController extends Controller
             'total_pesanan' => $daftar->count(),
         ];
 
-        return view('laporan.pendapatan', compact('tanggal', 'daftar', 'statistik'));
+        // Tren 7 hari terakhir untuk grafik batang (nilai lunas per hari).
+        $tren = collect(range(6, 0))->map(function ($i) use ($tanggal) {
+            $d = Carbon::parse($tanggal)->subDays($i)->toDateString();
+            return [
+                'tanggal' => $d,
+                'label' => Carbon::parse($d)->translatedFormat('d M'),
+                'lunas' => (float) Pesanan::tanggal($d)->where('status_bayar', 'lunas')->sum('total_harga'),
+                'jumlah' => Pesanan::tanggal($d)->count(),
+            ];
+        });
+
+        return view('laporan.pendapatan', compact('tanggal', 'daftar', 'statistik', 'tren'));
     }
 
     /**

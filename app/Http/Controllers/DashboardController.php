@@ -13,6 +13,7 @@ class DashboardController extends Controller
 
         $statistik = [
             'pesanan_hari_ini' => Pesanan::tanggal($hariIni)->count(),
+            'pesanan_aktif' => Pesanan::where('status', '!=', 'selesai')->count(),
             'pendapatan_lunas' => Pesanan::tanggal($hariIni)->where('status_bayar', 'lunas')->sum('total_harga'),
             'belum_lunas' => Pesanan::tanggal($hariIni)->where('status_bayar', 'belum_lunas')->count(),
             'per_status' => Pesanan::tanggal($hariIni)

@@ -57,6 +57,13 @@
         </div>
     </form>
 
+    @if(request()->is('pesan'))
+        <div class="mobile-order-bar" id="mobileOrderBar" hidden>
+            <span style="font-size:13px;color:var(--text-muted)">Total<br><strong id="mobileTotal" style="font-size:18px;color:var(--accent-strong)">Rp0</strong></span>
+            <a href="#formPesanan" class="btn btn-primary">Isi pesanan ↓</a>
+        </div>
+    @endif
+
 @endsection
 
 @push('scripts')
@@ -105,6 +112,11 @@ function update() {
     document.getElementById('grandTotal').textContent = fmt(total);
     document.getElementById('sumTotal').textContent = fmt(total);
     document.getElementById('sumItems').textContent = lines.length ? lines.join(' + ') : '—';
+    const mobileBar = document.getElementById('mobileOrderBar');
+    if (mobileBar) {
+        document.getElementById('mobileTotal').textContent = fmt(total);
+        mobileBar.hidden = total <= 0;
+    }
     syncFields();
 }
 

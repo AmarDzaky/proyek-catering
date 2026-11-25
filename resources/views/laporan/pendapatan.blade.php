@@ -22,6 +22,20 @@
         <div class="stat"><div class="lbl">Total pesanan</div><div class="num">{{ $statistik['total_pesanan'] }}</div></div>
     </div>
 
+    <div class="card no-print">
+        <h2>Tren 7 Hari Terakhir</h2>
+        @php $maks = $tren->max('lunas'); @endphp
+        <div style="display:flex;gap:10px;align-items:flex-end;height:160px;padding-top:8px">
+            @foreach($tren as $t)
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:flex-end;height:100%">
+                    <div style="font-size:11px;color:var(--text-muted)">{{ $maks > 0 ? 'Rp' . number_format($t['lunas'] / 1000, 0, ',', '.') . 'k' : '-' }}</div>
+                    <div style="width:100%;max-width:56px;border-radius:6px 6px 0 0;background:{{ $t['tanggal'] === $tanggal ? 'var(--accent)' : 'var(--ghost-bg)' }};min-height:4px;height:{{ $maks > 0 ? max(3, round($t['lunas'] / $maks * 100)) : 3 }}%" title="{{ $t['label'] }}: Rp{{ number_format($t['lunas'], 0, ',', '.') }} ({{ $t['jumlah'] }} pesanan)"></div>
+                    <div style="font-size:11px;color:var(--text-muted);white-space:nowrap">{{ $t['label'] }}</div>
+                </div>
+            @endforeach
+        </div>
+    </div>
+
     <div class="table-card">
         <table>
             <thead><tr><th>No. Pesanan</th><th>Pemesan</th><th>Status</th><th style="text-align:right">Total</th><th>Bayar</th></tr></thead>

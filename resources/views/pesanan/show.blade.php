@@ -19,7 +19,7 @@
 
         <div class="info">
             <div style="color:var(--text-muted)">Pemesan</div><div style="font-weight:600">{{ $pesanan->nama_pemesan }}</div>
-            <div style="color:var(--text-muted)">Nomor HP</div><div style="font-weight:600">{{ $pesanan->no_hp }}</div>
+            <div style="color:var(--text-muted)">Nomor HP</div><div style="font-weight:600"><a href="tel:{{ preg_replace('/[^0-9+]/', '', $pesanan->no_hp) }}">{{ $pesanan->no_hp }}</a> &nbsp;·&nbsp; <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', preg_replace('/^0/', '62', $pesanan->no_hp)) }}" target="_blank" rel="noopener noreferrer">Chat WhatsApp</a></div>
             <div style="color:var(--text-muted)">Alamat kirim</div><div style="font-weight:600">{{ $pesanan->alamat_kirim }}</div>
             <div style="color:var(--text-muted)">Tanggal kirim</div><div style="font-weight:600">{{ $pesanan->tanggal_kirim?->translatedFormat('d F Y') }}</div>
             <div style="color:var(--text-muted)">Status pembayaran</div><div style="font-weight:600">{{ $pesanan->status_bayar->label() }} — bayar setelah diantar</div>
@@ -75,10 +75,12 @@
                 @endif
                 <button class="btn btn-ghost btn-sm" type="submit">{{ $pesanan->status_bayar->value === 'lunas' ? 'Tandai belum lunas' : 'Tandai lunas' }}</button>
             </form>
-            <form method="POST" action="{{ url('/pesanan/' . $pesanan->id) }}" data-confirm="Hapus pesanan ini?">
+            <form method="POST" action="{{ url('/pesanan/' . $pesanan->id) }}" data-confirm="Hapus pesanan ini?" style="margin-left:12px;padding-left:12px;border-left:1px solid var(--line-strong)">
                 @csrf @method('DELETE')
                 <button class="btn btn-warn btn-sm" type="submit">Hapus</button>
             </form>
+            <div style="flex:1"></div>
+            <span style="font-size:12px;color:var(--text-muted)">Hapus bersifat lunak — data tetap tersimpan untuk audit.</span>
         </div>
 
         <div style="margin-top:20px">

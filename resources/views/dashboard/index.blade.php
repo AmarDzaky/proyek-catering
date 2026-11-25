@@ -13,6 +13,7 @@
 
     <div class="stats">
         <div class="stat stat-main"><div class="stat-icon">↗</div><div><div class="lbl">Pesanan hari ini</div><div class="num">{{ $statistik['pesanan_hari_ini'] }}</div></div></div>
+        <div class="stat"><div class="stat-icon">⏳</div><div><div class="lbl">Pesanan aktif (belum selesai)</div><div class="num">{{ $statistik['pesanan_aktif'] }}</div></div></div>
         <div class="stat"><div class="stat-icon">Rp</div><div><div class="lbl">Pendapatan lunas</div><div class="num">Rp{{ number_format($statistik['pendapatan_lunas'], 0, ',', '.') }}</div></div></div>
         <div class="stat stat-alert"><div class="stat-icon">!</div><div><div class="lbl">Belum lunas</div><div class="num warn">{{ $statistik['belum_lunas'] }}</div></div></div>
     </div>
@@ -27,7 +28,7 @@
                     @forelse($statistik['per_status'] as $status => $total)
                         <tr><td>{{ \App\Enums\StatusPesanan::tryFrom($status)?->label() ?? $status }}</td><td class="num">{{ $total }}</td></tr>
                     @empty
-                        <tr><td colspan="2">Belum ada pesanan hari ini.</td></tr>
+                        <tr><td colspan="2">Belum ada pesanan hari ini.<div class="mt"><a href="{{ url('/pesanan/create') }}" class="btn btn-primary btn-sm">+ Buat pesanan pertama</a></div></td></tr>
                     @endforelse
                 </tbody>
             </table>

@@ -53,6 +53,17 @@
                         <td data-label="Aksi">
                             <div class="rowbtns">
                                 <a href="{{ url('/pesanan/' . $p->id) }}" class="btn btn-ghost btn-sm">Lihat</a>
+                                @php
+                                    $alur = ['menunggu_konfirmasi'=>'diproses','diproses'=>'diantar','diantar'=>'selesai'];
+                                    $next = $alur[$p->status->value] ?? null;
+                                @endphp
+                                @if($next)
+                                    <form method="POST" action="{{ url('/pesanan/' . $p->id . '/status') }}" style="margin:0">
+                                        @csrf
+                                        <input type="hidden" name="status" value="{{ $next }}">
+                                        <button class="btn btn-primary btn-sm" type="submit" title="Lanjutkan ke {{ \App\Enums\StatusPesanan::from($next)->label() }}">→ {{ \App\Enums\StatusPesanan::from($next)->label() }}</button>
+                                    </form>
+                                @endif
                             </div>
                         </td>
                     </tr>
