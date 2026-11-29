@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * Regression keamanan hasil pentest (redteam -> blueteam).
+ * Regression keamanan aplikasi (temuan audit internal).
  *
  * Setiap test memetakan satu temuan: header keamanan, brute-force login,
  * banjir formulir publik, HTTP 500 karena parameter array, overflow jumlah,
