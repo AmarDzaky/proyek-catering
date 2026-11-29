@@ -95,6 +95,5 @@ Suite PHPUnit memakai SQLite `:memory:` (tanpa perlu setup database terpisah). C
 
 ## Dokumen perencanaan
 
-- Desain & keputusan UI yang disimpan di dalam repo: `06-ui/VISUAL-2026-11-22.md`.
-- PRD, Requirements, Features, USER_FLOW, Database, API, Arch & ROADMAP dikelola di luar repo (folder docs lokal), sehingga tidak ikut ter-commit.
+- PRD, Requirements, Features, USER_FLOW, Database, API, Arch, ROADMAP, dan catatan desain UI dikelola di luar repo (folder docs lokal), sehingga tidak ikut ter-commit.
 
