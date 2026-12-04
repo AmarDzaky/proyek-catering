@@ -15,8 +15,9 @@ use Symfony\Component\HttpFoundation\Response;
  * membawa header; middleware grup `web` berjalan setelah exception sehingga
  * halaman error tidak pernah mencapainya.
  *
- * CSP: script memakai nonce (bukan 'unsafe-inline'); style masih
- * 'unsafe-inline' karena view memakai atribut style= yang tidak bisa di-nonce.
+ * CSP: script memakai nonce (bukan 'unsafe-inline'); atribut style= dilarang
+ * (style-src-attr 'none', semua gaya ada di public/css). Elemen <style> tetap
+ * diizinkan hanya karena halaman error bawaan Laravel memakainya.
  */
 class SecurityHeaders
 {
@@ -36,7 +37,7 @@ class SecurityHeaders
             'Referrer-Policy' => 'same-origin',
             'Permissions-Policy' => 'geolocation=(), microphone=(), camera=()',
             'Cross-Origin-Opener-Policy' => 'same-origin',
-            'Content-Security-Policy' => "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'nonce-{$nonce}'; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+            'Content-Security-Policy' => "default-src 'self'; img-src 'self' data:; style-src 'self'; style-src-elem 'self' 'unsafe-inline'; style-src-attr 'none'; script-src 'self' 'nonce-{$nonce}'; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
         ];
 
         // HSTS hanya bermakna di HTTPS; jangan dikirim lewat HTTP lokal.

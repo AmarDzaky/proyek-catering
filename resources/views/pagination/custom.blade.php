@@ -3,9 +3,9 @@
         <ul>
             {{-- Sebelumnya --}}
             @if ($paginator->onFirstPage())
-                <li class="disabled" aria-disabled="true"><span class="arr">‹</span></li>
+                <li class="disabled" aria-disabled="true"><span class="arr"><x-icon name="chevron-left" :size="18" /></span></li>
             @else
-                <li><a href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="Sebelumnya"><span class="arr">‹</span></a></li>
+                <li><a href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="Sebelumnya"><span class="arr"><x-icon name="chevron-left" :size="18" /></span></a></li>
             @endif
 
             @foreach ($elements as $element)
@@ -24,9 +24,9 @@
 
             {{-- Berikutnya --}}
             @if ($paginator->hasMorePages())
-                <li><a href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="Berikutnya"><span class="arr">›</span></a></li>
+                <li><a href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="Berikutnya"><span class="arr"><x-icon name="chevron-right" :size="18" /></span></a></li>
             @else
-                <li class="disabled" aria-disabled="true"><span class="arr">›</span></li>
+                <li class="disabled" aria-disabled="true"><span class="arr"><x-icon name="chevron-right" :size="18" /></span></li>
             @endif
         </ul>
     </nav>

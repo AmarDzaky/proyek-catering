@@ -24,18 +24,18 @@
 
     <div class="table-card">
         <table>
-            <thead><tr><th>No. Pesanan</th><th>Pemesan</th><th>Status</th><th style="text-align:right">Total</th><th>Bayar</th></tr></thead>
+            <thead><tr><th>No. Pesanan</th><th>Pemesan</th><th>Status</th><th class="text-right">Total</th><th>Bayar</th></tr></thead>
             <tbody>
                 @forelse($daftar as $p)
                     <tr>
                         <td class="no">{{ $p->no_pesanan }}</td>
                         <td>{{ $p->nama_pemesan }}</td>
                         <td>
-                            @php $cls = match($p->status->value){'menunggu_konfirmasi'=>'t-wait','diproses'=>'t-proc','diantar'=>'t-send','selesai'=>'t-done', default=>'t-done'}; @endphp
+                            @php $cls = $p->status->cssClass(); @endphp
                             <span class="tag {{ $cls }}">{{ $p->status->label() }}</span>
                         </td>
                         <td class="num">Rp{{ number_format($p->total_harga, 0, ',', '.') }}</td>
-                        <td><span class="tag {{ $p->status_bayar->value === 'lunas' ? 't-paid' : 't-unpaid' }}">{{ $p->status_bayar->label() }}</span></td>
+                        <td><span class="tag {{ $p->status_bayar->cssClass() }}">{{ $p->status_bayar->label() }}</span></td>
                     </tr>
                 @empty
                     <tr><td colspan="5">Tidak ada pesanan pada tanggal ini.</td></tr>

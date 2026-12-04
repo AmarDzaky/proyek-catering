@@ -41,6 +41,51 @@ class PesananTest extends TestCase
         $this->get('/pesan')->assertOk()->assertSee('Meja penuh rasa.');
     }
 
+    public function test_storefront_explains_ordering_rules_and_shows_whatsapp_only_when_configured(): void
+    {
+        $this->get('/pesan')->assertOk()
+            ->assertSee('Sebelum memesan')
+            ->assertSee('Pesan paling lambat H-1')
+            ->assertDontSee('wa.me');
+
+        config(['catering.kontak.whatsapp' => '081234567890', 'catering.kontak.area_antar' => 'Surabaya']);
+
+        $this->get('/pesan')->assertOk()
+            ->assertSee('https://wa.me/6281234567890', false)
+            ->assertSee('Area antar')
+            ->assertSee('Surabaya');
+    }
+
+    public function test_guest_pages_have_no_login_button_in_header_but_owner_link_in_footer(): void
+    {
+        $html = $this->get('/pesan')->assertOk()->assertSee('Masuk untuk pemilik')->getContent();
+
+        $this->assertStringNotContainsString('btn-logout', $html);
+    }
+
+    public function test_storefront_groups_menu_by_type_and_shows_description(): void
+    {
+        Menu::factory()->create(['nama_menu' => 'Tumpeng Uji', 'jenis' => 'tumpeng', 'deskripsi' => 'Untuk 15 orang']);
+        Menu::factory()->create(['nama_menu' => 'Kotak Uji', 'jenis' => 'nasi_kotak']);
+
+        $this->get('/pesan')->assertOk()
+            ->assertSeeInOrder(['Nasi kotak', 'Kotak Uji', 'Tumpeng', 'Tumpeng Uji', 'Untuk 15 orang'])
+            ->assertSee('/ kotak')
+            ->assertSee('/ tumpeng');
+    }
+
+    public function test_thank_you_page_shows_order_summary_once(): void
+    {
+        $this->post('/pesan', $this->pesananPayload());
+        $nomor = Pesanan::first()->no_pesanan;
+
+        $this->get('/pesan/terima-kasih')->assertOk()
+            ->assertSee($nomor)
+            ->assertSee('081234567890');
+
+        $this->get('/pesan/terima-kasih')->assertOk()->assertDontSee($nomor);
+    }
+
     public function test_customer_storefront_is_visible_to_signed_in_admin(): void
     {
         $this->actingAs($this->admin())

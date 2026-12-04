@@ -38,6 +38,7 @@ class MenuController extends Controller
             // Batasi ke rentang decimal(10,2) kolom DB; tanpa ini nilai 1e309
             // tersimpan sebagai INF dan 1e20 melewati kapasitas kolom.
             'harga_satuan' => ['required', 'numeric', 'min:0', 'max:99999999.99', 'decimal:0,2'],
+            'deskripsi' => ['nullable', 'string', 'max:160'],
             'tersedia' => ['sometimes', 'boolean'],
         ]);
         $data['tersedia'] = $request->boolean('tersedia');
@@ -60,6 +61,7 @@ class MenuController extends Controller
             // Batasi ke rentang decimal(10,2) kolom DB; tanpa ini nilai 1e309
             // tersimpan sebagai INF dan 1e20 melewati kapasitas kolom.
             'harga_satuan' => ['required', 'numeric', 'min:0', 'max:99999999.99', 'decimal:0,2'],
+            'deskripsi' => ['nullable', 'string', 'max:160'],
             'tersedia' => ['sometimes', 'boolean'],
         ]);
         $data['tersedia'] = $request->boolean('tersedia');

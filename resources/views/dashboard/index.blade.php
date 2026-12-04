@@ -4,17 +4,16 @@
 @section('content')
     <div class="pagehead pagehead-dashboard">
         <div>
-            <div class="eyebrow">Ringkasan operasional</div>
             <h1>Dashboard</h1>
             <div class="sub">Rekap pesanan hari ini · {{ \Illuminate\Support\Carbon::parse($hariIni)->translatedFormat('d M Y') }}</div>
         </div>
-        <a href="{{ url('/pesanan/create') }}" class="btn btn-primary">+ Pesanan baru</a>
+        <a href="{{ url('/pesanan/create') }}" class="btn btn-primary"><x-icon name="plus" :size="18" /> Pesanan baru</a>
     </div>
 
     <div class="stats">
-        <div class="stat stat-main"><div class="stat-icon">↗</div><div><div class="lbl">Pesanan hari ini</div><div class="num">{{ $statistik['pesanan_hari_ini'] }}</div></div></div>
-        <div class="stat"><div class="stat-icon">Rp</div><div><div class="lbl">Pendapatan lunas</div><div class="num">Rp{{ number_format($statistik['pendapatan_lunas'], 0, ',', '.') }}</div></div></div>
-        <div class="stat stat-alert"><div class="stat-icon">!</div><div><div class="lbl">Belum lunas</div><div class="num warn">{{ $statistik['belum_lunas'] }}</div></div></div>
+        <div class="stat stat-main"><div class="stat-icon"><x-icon name="clipboard-list" :size="22" /></div><div><div class="lbl">Pesanan hari ini</div><div class="num">{{ $statistik['pesanan_hari_ini'] }}</div></div></div>
+        <div class="stat"><div class="stat-icon"><x-icon name="banknote" :size="22" /></div><div><div class="lbl">Pendapatan lunas</div><div class="num">Rp{{ number_format($statistik['pendapatan_lunas'], 0, ',', '.') }}</div></div></div>
+        <div class="stat stat-alert"><div class="stat-icon"><x-icon name="hourglass" :size="22" /></div><div><div class="lbl">Belum lunas</div><div class="num warn">{{ $statistik['belum_lunas'] }}</div></div></div>
     </div>
 
     @php
@@ -50,12 +49,7 @@
                     @forelse($pesananDikerjakan as $p)
                         @php
                             $isHariIni = $p->tanggal_kirim?->toDateString() === $hariIni;
-                            $cls = match($p->status->value) {
-                                'menunggu_konfirmasi' => 't-wait',
-                                'diproses' => 't-proc',
-                                'diantar' => 't-send',
-                                default => 't-done',
-                            };
+                            $cls = $p->status->cssClass();
                             $nextAction = match($p->status->value) {
                                 'menunggu_konfirmasi' => ['status' => 'diproses', 'label' => 'Proses'],
                                 'diproses' => ['status' => 'diantar', 'label' => 'Antar'],
@@ -68,7 +62,7 @@
                         @endphp
                         <tr>
                             <td class="nowrap" data-label="Jadwal">
-                                <span class="tag {{ $isHariIni ? 't-unpaid' : 't-proc' }}">{{ $isHariIni ? 'Hari ini' : 'Besok' }}</span>
+                                <span class="tag {{ $isHariIni ? 't-today' : 't-proc' }}">{{ $isHariIni ? 'Hari ini' : 'Besok' }}</span>
                                 <div class="hint">{{ $p->tanggal_kirim?->translatedFormat('d M') }}</div>
                             </td>
                             <td class="no nowrap" data-label="No. Pesanan">

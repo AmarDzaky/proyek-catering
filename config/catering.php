@@ -4,6 +4,15 @@ return [
     // Add only genuine customer reviews published with their permission.
     'testimonials' => [],
 
+    // Info untuk pelanggan. Diisi pemilik lewat .env; yang kosong tidak ditampilkan.
+    'kontak' => [
+        'whatsapp' => env('CATERING_WHATSAPP'),
+        'jam_layanan' => env('CATERING_JAM_LAYANAN'),
+        'area_antar' => env('CATERING_AREA_ANTAR'),
+        'minimal_pesanan' => env('CATERING_MINIMAL_PESANAN'),
+        'catatan_pembayaran' => env('CATERING_CATATAN_PEMBAYARAN'),
+    ],
+
     'menu_images' => [
         'ayam goreng' => 'ayam',
         'ayam paha marlon' => 'ayam',

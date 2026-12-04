@@ -74,6 +74,20 @@ Suite PHPUnit memakai SQLite `:memory:` (tanpa perlu setup database terpisah). C
 - `php artisan migrate --force` (menambah kolom `deleted_at`: hapus pesanan bersifat *soft delete*, data tetap tersimpan untuk audit).
 - Batas laju bawaan: login 5/menit per identifier + 30/menit per IP, formulir publik 6/menit + 60/hari per IP.
 
+## Info untuk pelanggan (halaman /pesan)
+
+Isi di `.env` sebelum online; yang dikosongkan tidak ditampilkan. Tanpa WhatsApp, pelanggan tidak punya jalur bertanya selain menunggu telepon.
+
+```
+CATERING_WHATSAPP=0812xxxxxxx
+CATERING_JAM_LAYANAN=
+CATERING_AREA_ANTAR=
+CATERING_MINIMAL_PESANAN=
+CATERING_CATATAN_PEMBAYARAN=
+```
+
+Keterangan singkat tiap menu (isi paket, jumlah orang yang terlayani) diisi lewat Admin → Menu → Edit.
+
 ## Data contoh (Seeder)
 
 - 1 akun admin
@@ -97,3 +111,6 @@ Suite PHPUnit memakai SQLite `:memory:` (tanpa perlu setup database terpisah). C
 
 - PRD, Requirements, Features, USER_FLOW, Database, API, Arch, ROADMAP, dan catatan desain UI dikelola di luar repo (folder docs lokal), sehingga tidak ikut ter-commit.
 
+## Kredit
+
+- Ikon: [Lucide](https://lucide.dev), lisensi ISC (komponen `resources/views/components/icon.blade.php`).

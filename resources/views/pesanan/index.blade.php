@@ -3,14 +3,14 @@
 @section('title', 'Pesanan')
 @section('content')
     <div class="pagehead">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <div class="head-row">
             <div>
                 <h1>Daftar Pesanan Harian</h1>
                 <div class="sub">Semua pesanan pada tanggal terpilih, dalam satu halaman</div>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <div class="head-actions">
                 <a href="{{ url('/pesanan/export') }}{{ $tanggal !== '' ? '?tanggal=' . urlencode($tanggal) : '' }}" class="btn btn-ghost">Ekspor CSV</a>
-                <a href="{{ url('/pesanan/create') }}" class="btn btn-primary">+ Buat pesanan</a>
+                <a href="{{ url('/pesanan/create') }}" class="btn btn-primary"><x-icon name="plus" :size="18" /> Buat pesanan</a>
             </div>
         </div>
     </div>
@@ -27,8 +27,8 @@
                 @endforeach
             </select>
         </div>
-        <div class="field" style="flex:1;min-width:180px"><label for="f-cari">Cari</label>
-            <input id="f-cari" type="text" name="q" value="{{ $cari }}" placeholder="Nama pemesan / nomor pesanan…" style="width:100%">
+        <div class="field field-grow"><label for="f-cari">Cari</label>
+            <input id="f-cari" type="text" name="q" value="{{ $cari }}" placeholder="Nama pemesan / nomor pesanan…">
         </div>
         <button class="btn btn-ghost" type="submit">Terapkan</button>
     </form>
@@ -43,12 +43,12 @@
                         <td data-label="Pemesan">{{ $p->nama_pemesan }}<div class="hint">{{ $p->no_hp }}</div></td>
                         <td class="nowrap" data-label="Tanggal">{{ $p->tanggal_kirim?->translatedFormat('d M') }}</td>
                         <td class="num" data-label="Total">Rp{{ number_format($p->total_harga, 0, ',', '.') }}</td>
-                        <td>
-                            @php $cls = match($p->status->value){'menunggu_konfirmasi'=>'t-wait','diproses'=>'t-proc','diantar'=>'t-send','selesai'=>'t-done', default=>'t-done'}; @endphp
+                        <td data-label="Status">
+                            @php $cls = $p->status->cssClass(); @endphp
                             <span class="tag {{ $cls }}"><span class="dot"></span>{{ $p->status->label() }}</span>
                         </td>
-                        <td>
-                            <span class="tag {{ $p->status_bayar->value === 'lunas' ? 't-paid' : 't-unpaid' }}">{{ $p->status_bayar->label() }}</span>
+                        <td data-label="Bayar">
+                            <span class="tag {{ $p->status_bayar->cssClass() }}">{{ $p->status_bayar->label() }}</span>
                         </td>
                         <td data-label="Aksi">
                             <div class="rowbtns">

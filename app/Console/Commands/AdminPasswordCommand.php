@@ -9,13 +9,14 @@ class AdminPasswordCommand extends Command
 {
     protected $signature = 'catering:admin-password {password? : Password baru (minimal 12 karakter)}';
 
-    protected $description = 'Setel ulang password akun admin (kebijakan minimal 12 karakter)';
+    protected $description = 'Setel ulang password akun admin (minimal 12 karakter di luar mode lokal)';
 
     public function handle(): int
     {
         $password = (string) ($this->argument('password') ?? $this->secret('Password baru (minimal 12 karakter)'));
 
-        if (strlen($password) < 12) {
+        // Kebijakan 12 karakter berlaku di luar mode lokal.
+        if (! app()->isLocal() && strlen($password) < 12) {
             $this->error('Password minimal 12 karakter.');
 
             return self::FAILURE;

@@ -23,11 +23,11 @@
                 <option value="0" @selected($tersedia === '0')>Tidak</option>
             </select>
         </div>
-        <div class="field" style="flex:1;min-width:200px"><label for="f-cari">Cari</label>
-            <input id="f-cari" type="text" name="q" value="{{ $cari }}" placeholder="nama menu…" style="width:100%">
+        <div class="field field-grow"><label for="f-cari">Cari</label>
+            <input id="f-cari" type="text" name="q" value="{{ $cari }}" placeholder="nama menu…">
         </div>
         <button class="btn btn-ghost" type="submit">Terapkan</button>
-        <a href="{{ url('/menu/create') }}" class="btn btn-primary">+ Tambah menu</a>
+        <a href="{{ url('/menu/create') }}" class="btn btn-primary"><x-icon name="plus" :size="18" /> Tambah menu</a>
     </form>
 
     <div class="table-card">
@@ -49,11 +49,11 @@
                         <td data-label="Aksi">
                             <div class="rowbtns">
                                 <a href="{{ url('/menu/' . $m->id . '/edit') }}" class="btn btn-ghost btn-sm">Edit</a>
-                                <form method="POST" action="{{ url('/menu/' . $m->id . '/tersedia') }}" style="margin:0">
+                                <form class="inline-form" method="POST" action="{{ url('/menu/' . $m->id . '/tersedia') }}">
                                     @csrf @method('PATCH')
                                     <button class="btn btn-ghost btn-sm" type="submit">{{ $m->tersedia ? 'Nonaktifkan' : 'Aktifkan' }}</button>
                                 </form>
-                                <form method="POST" action="{{ url('/menu/' . $m->id) }}" style="margin:0" data-confirm="Hapus menu ini?">
+                                <form class="inline-form" method="POST" action="{{ url('/menu/' . $m->id) }}" data-confirm-title="Hapus menu ini?" data-confirm-action="Hapus menu" data-confirm="{{ $m->nama_menu }} tidak akan muncul lagi di katalog pelanggan.">
                                     @csrf @method('DELETE')
                                     <button class="btn btn-warn btn-sm" type="submit">Hapus</button>
                                 </form>

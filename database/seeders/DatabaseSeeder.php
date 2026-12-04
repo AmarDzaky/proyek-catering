@@ -13,11 +13,12 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // Admin
-        // Jangan pernah menanam password statis: pakai ADMIN_PASSWORD bila diisi,
-        // kalau tidak buat acak dan tampilkan sekali saat seeding.
-        $adminPassword = env('ADMIN_PASSWORD') ?: \Illuminate\Support\Str::password(20);
+        // Pakai ADMIN_PASSWORD bila diisi. Di mode lokal bawaannya "password"
+        // (admin / password); di luar lokal dibuat acak dan ditampilkan sekali.
+        $adminPassword = env('ADMIN_PASSWORD')
+            ?: (app()->isLocal() ? 'password' : \Illuminate\Support\Str::password(20));
 
-        if (strlen((string) $adminPassword) < 12) {
+        if (! app()->isLocal() && strlen((string) $adminPassword) < 12) {
             throw new \RuntimeException('ADMIN_PASSWORD minimal 12 karakter.');
         }
         User::query()->updateOrCreate(

@@ -31,6 +31,27 @@ class MenuTest extends TestCase
         $this->assertDatabaseHas('menu', ['nama_menu' => 'Nasi Uduk', 'harga_satuan' => 12000]);
     }
 
+    public function test_admin_can_save_menu_description(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->post('/menu', [
+                'nama_menu' => 'Tumpeng Uji',
+                'jenis' => 'tumpeng',
+                'harga_satuan' => 350000,
+                'deskripsi' => 'Untuk 15 orang',
+                'tersedia' => 1,
+            ])->assertRedirect('/menu');
+
+        $this->assertDatabaseHas('menu', ['nama_menu' => 'Tumpeng Uji', 'deskripsi' => 'Untuk 15 orang']);
+    }
+
+    public function test_menu_description_has_a_length_limit(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->post('/menu', ['nama_menu' => 'X', 'jenis' => 'harian', 'harga_satuan' => 1000, 'deskripsi' => str_repeat('a', 161)])
+            ->assertSessionHasErrors('deskripsi');
+    }
+
     public function test_create_menu_requires_numeric_price(): void
     {
         $this->actingAs(User::factory()->create())

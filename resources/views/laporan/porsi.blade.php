@@ -17,14 +17,14 @@
     </form>
 
     <div class="stats">
-        <div class="stat"><div class="lbl">Tanggal</div><div class="num" style="font-size:18px">{{ \Illuminate\Support\Carbon::parse($tanggal)->translatedFormat('d M Y') }}</div></div>
+        <div class="stat"><div class="lbl">Tanggal</div><div class="num num-sm">{{ \Illuminate\Support\Carbon::parse($tanggal)->translatedFormat('d M Y') }}</div></div>
         <div class="stat"><div class="lbl">Total porsi terjual</div><div class="num">{{ $totalPorsi }}</div></div>
         <div class="stat"><div class="lbl">Jumlah jenis menu</div><div class="num">{{ $rekap->count() }}</div></div>
     </div>
 
     <div class="table-card">
         <table>
-            <thead><tr><th>Menu</th><th>Jenis</th><th style="text-align:right">Total Porsi</th></tr></thead>
+            <thead><tr><th>Menu</th><th>Jenis</th><th class="text-right">Total Porsi</th></tr></thead>
             <tbody>
                 @forelse($rekap as $r)
                     <tr>

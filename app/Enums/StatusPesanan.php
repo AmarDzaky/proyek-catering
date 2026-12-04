@@ -9,6 +9,17 @@ enum StatusPesanan: string
     case Diantar = 'diantar';
     case Selesai = 'selesai';
 
+    /** Kelas CSS tag status (satu sumber untuk semua view). */
+    public function cssClass(): string
+    {
+        return match ($this) {
+            self::MenungguKonfirmasi => 't-wait',
+            self::Diproses => 't-proc',
+            self::Diantar => 't-send',
+            self::Selesai => 't-done',
+        };
+    }
+
     public function label(): string
     {
         return match ($this) {

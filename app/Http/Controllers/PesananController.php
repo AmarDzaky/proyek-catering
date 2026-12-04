@@ -72,12 +72,18 @@ class PesananController extends Controller
     {
         $pesanan = $this->persist($request);
 
-        return redirect('/pesan/terima-kasih')->with('ok', "Pesanan {$pesanan->no_pesanan} diterima. Kami akan menghubungi Anda.");
+        return redirect('/pesan/terima-kasih')
+            ->with('ok', "Pesanan {$pesanan->no_pesanan} diterima. Kami akan menghubungi Anda.")
+            ->with('pesanan_id', $pesanan->id);
     }
 
     public function terimaKasih()
     {
-        return view('pesanan.terima-kasih');
+        // Ringkasan hanya tampil sekali setelah memesan (flash session), tidak lewat URL.
+        $id = session('pesanan_id');
+        $pesanan = $id ? Pesanan::with('detailPesanan.menu')->find($id) : null;
+
+        return view('pesanan.terima-kasih', compact('pesanan'));
     }
 
     private function persist(Request $request): Pesanan
