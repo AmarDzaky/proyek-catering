@@ -1,13 +1,16 @@
 <?php
 
-use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\DaftarController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\KeamananController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\MenuController;
+use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\PesananController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect('/login'));
+// Beranda = etalase menu + pemesanan. Admin yang membukanya dialihkan ke /dashboard.
+Route::get('/', [PesananController::class, 'beranda'])->name('beranda');
 
 // Health check hanya dari loopback (monitoring lokal), bukan publik.
 Route::get('/up', function () {
@@ -16,19 +19,33 @@ Route::get('/up', function () {
     return response()->json(['status' => 'ok']);
 });
 
+// Login, logout, dan tantangan MFA disediakan Fortify (lihat FortifyServiceProvider).
+
+// Alamat lama formulir publik: tetap diarahkan ke beranda.
+Route::get('/pesan', fn () => redirect('/'));
+
 Route::middleware('guest')->group(function () {
-    Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:login');
+    Route::get('/daftar', [DaftarController::class, 'create'])->name('daftar');
+    Route::post('/daftar', [DaftarController::class, 'store'])->middleware('throttle:daftar');
 });
 
-Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth');
+// Area pelanggan: wajib punya akun (dengan email terverifikasi) untuk memesan.
+Route::middleware(['auth', 'peran:pelanggan'])->group(function () {
+    Route::middleware('verified')->group(function () {
+        Route::post('/pesan', [PesananController::class, 'storePelanggan'])->middleware('throttle:pesan-publik');
+        Route::get('/pesan/terima-kasih', [PesananController::class, 'terimaKasih']);
+    });
 
-Route::get('/pesan', [PesananController::class, 'createPublic'])->name('pesan.create');
-Route::post('/pesan', [PesananController::class, 'storePublic'])->middleware('throttle:pesan-publik');
-Route::get('/pesan/terima-kasih', [PesananController::class, 'terimaKasih']);
+    Route::get('/riwayat', [PelangganController::class, 'riwayat'])->name('riwayat');
+    Route::get('/profil', [PelangganController::class, 'profil'])->name('profil');
+    Route::put('/profil', [PelangganController::class, 'updateProfil']);
+});
 
-Route::middleware('auth')->group(function () {
+// Area admin.
+Route::middleware(['auth', 'peran:admin'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('keamanan', [KeamananController::class, 'index'])->name('keamanan');
 
     Route::resource('menu', MenuController::class)->except(['show']);
     Route::patch('menu/{menu}/tersedia', [MenuController::class, 'toggleTersedia']);

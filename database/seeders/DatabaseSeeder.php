@@ -21,10 +21,10 @@ class DatabaseSeeder extends Seeder
         if (! app()->isLocal() && strlen((string) $adminPassword) < 12) {
             throw new \RuntimeException('ADMIN_PASSWORD minimal 12 karakter.');
         }
-        User::query()->updateOrCreate(
-            ['email' => 'admin'],
-            ['name' => 'Admin Catering', 'password' => $adminPassword]
-        );
+        // forceFill: 'role' sengaja tidak fillable.
+        User::query()->firstOrNew(['email' => 'admin'])
+            ->forceFill(['name' => 'Admin Catering', 'password' => $adminPassword, 'role' => User::ROLE_ADMIN])
+            ->save();
         $this->command?->warn("Kredensial admin: admin / {$adminPassword}");
 
         // Menu contoh

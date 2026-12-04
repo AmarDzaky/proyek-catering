@@ -15,9 +15,12 @@
         </div>
         <div class="login-intro">
             <h1>Selamat datang kembali</h1>
-            <p>Masuk untuk mengelola pesanan dan menu catering.</p>
+            <p>Masuk untuk memesan catering. Pemilik juga masuk lewat sini untuk mengelola pesanan.</p>
         </div>
 
+        @if(session('status'))
+            <div class="alert alert-ok" role="status">Password berhasil diganti. Silakan masuk.</div>
+        @endif
         @if($errors->any())
             <div class="alert alert-err">{{ $errors->first() }}</div>
         @endif
@@ -26,7 +29,7 @@
             @csrf
             <div class="field">
                 <label for="email">Email / username</label>
-                <input id="email" type="text" name="email" value="{{ \App\Support\Scalar::str(old('email')) }}" placeholder="admin" autocomplete="username" required autofocus>
+                <input id="email" type="text" name="email" value="{{ \App\Support\Scalar::str(old('email')) }}" placeholder="nama@email.com"autocomplete="username" required autofocus>
             </div>
             <div class="field">
                 <label for="password">Password</label>
@@ -36,12 +39,13 @@
                 <input type="checkbox" name="remember"> Ingat saya
             </label>
             <button type="submit" class="btn btn-primary">Masuk</button>
+            <div class="login-alt"><a href="{{ url('/forgot-password') }}">Lupa password?</a></div>
         </form>
         @if(app()->isLocal())
             <div class="hint mt text-center">Mode lokal — demo: admin / password</div>
         @endif
         <div class="login-alt">
-            Pelanggan? <a href="{{ url('/pesan') }}">Pesan di sini</a> tanpa login.
+            Belum punya akun? <a href="{{ url('/daftar') }}">Daftar sebagai pelanggan</a> · <a href="{{ url('/') }}">Lihat menu</a>
         </div>
     </main>
 </body>

@@ -20,10 +20,11 @@
                 <dt>Total</dt><dd>Rp{{ number_format($pesanan->total_harga, 0, ',', '.') }}</dd>
                 <dt>Kami hubungi</dt><dd>{{ $pesanan->no_hp }}</dd>
             </dl>
-            <p class="hint">Simpan nomor pesanan ini untuk menanyakan statusnya.</p>
+            <p class="hint">Simpan nomor pesanan ini bila ingin bertanya ke pemilik. Pesanan juga tersimpan di riwayat akun Anda.</p>
         @endif
         <div class="thanks-actions">
-            <a href="{{ url('/pesan') }}" class="btn btn-primary">Buat pesanan lagi</a>
+            <a href="{{ url('/') }}" class="btn btn-primary">Buat pesanan lagi</a>
+            <a href="{{ url('/riwayat') }}" class="btn btn-ghost">Lihat riwayat</a>
             @if($waUrl = \App\Support\Kontak::whatsappUrl($pesanan ? 'Halo, saya ingin menanyakan pesanan '.$pesanan->no_pesanan.'.' : null))
                 <a href="{{ $waUrl }}" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">Tanya lewat WhatsApp</a>
             @endif

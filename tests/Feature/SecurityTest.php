@@ -25,6 +25,11 @@ class SecurityTest extends TestCase
         return User::factory()->create(['password' => bcrypt('password')]);
     }
 
+    private function loginPelanggan(): User
+    {
+        return tap(User::factory()->pelanggan()->create(), fn ($u) => $this->actingAs($u));
+    }
+
     private function menu(): Menu
     {
         return Menu::query()->first() ?? Menu::create([
@@ -74,6 +79,7 @@ class SecurityTest extends TestCase
 
     public function test_formulir_publik_dibatasi_laju(): void
     {
+        $this->loginPelanggan();
         $payload = $this->payload();
 
         for ($i = 0; $i < 6; $i++) {
@@ -90,8 +96,9 @@ class SecurityTest extends TestCase
         $this->get('/login')->assertOk();
 
         // /pesan: old('nama_pemesan') berisi array.
+        $this->loginPelanggan();
         $this->post('/pesan', array_merge($this->payload(), ['nama_pemesan' => ['x']]))->assertStatus(302);
-        $this->get('/pesan')->assertOk();
+        $this->get('/')->assertOk();
 
         // Filter admin dengan query array.
         $this->actingAs($this->admin());
@@ -102,6 +109,7 @@ class SecurityTest extends TestCase
     public function test_jumlah_tidak_bisa_overflow(): void
     {
         $menu = $this->menu();
+        $this->loginPelanggan();
 
         $this->post('/pesan', $this->payload([
             'items' => [['menu_id' => $menu->id, 'jumlah' => 9223372036854775807]],
@@ -117,6 +125,7 @@ class SecurityTest extends TestCase
     public function test_jumlah_baris_item_dan_alamat_dibatasi(): void
     {
         $menu = $this->menu();
+        $this->loginPelanggan();
         $items = [];
         for ($i = 0; $i < 21; $i++) {
             $items[] = ['menu_id' => $menu->id, 'jumlah' => 1];
@@ -146,6 +155,7 @@ class SecurityTest extends TestCase
             'updated_at' => now(),
         ]);
 
+        $this->loginPelanggan();
         $this->post('/pesan', $this->payload())->assertStatus(302);
 
         $baru = Pesanan::query()->where('nama_pemesan', 'Budi')->firstOrFail();
@@ -160,6 +170,7 @@ class SecurityTest extends TestCase
 
         // CSRF dimatikan di environment testing; 419 diverifikasi lewat uji HTTP
         // langsung. Di sini cukup pastikan redirect validasi juga berheader.
+        $this->loginPelanggan();
         $redirect = $this->post('/pesan', ['nama_pemesan' => 'x']);
         $redirect->assertStatus(302);
         $redirect->assertHeader('X-Frame-Options', 'DENY');
@@ -181,6 +192,7 @@ class SecurityTest extends TestCase
 
     public function test_tanggal_kirim_tidak_bisa_tahun_9999(): void
     {
+        $this->loginPelanggan();
         $this->post('/pesan', $this->payload(['tanggal_kirim' => '9999-12-31']))
             ->assertSessionHasErrors('tanggal_kirim');
 

@@ -19,6 +19,11 @@ class PesananTest extends TestCase
         return User::factory()->create();
     }
 
+    private function pelanggan(): User
+    {
+        return User::factory()->pelanggan()->create();
+    }
+
     private function pesananPayload(array $overrides = []): array
     {
         $menuA = Menu::factory()->create(['harga_satuan' => 20000]);
@@ -38,29 +43,47 @@ class PesananTest extends TestCase
 
     public function test_customer_storefront_is_visible_to_guests(): void
     {
-        $this->get('/pesan')->assertOk()->assertSee('Meja penuh rasa.');
+        $this->get('/')->assertOk()->assertSee('Meja penuh rasa.');
     }
 
     public function test_storefront_explains_ordering_rules_and_shows_whatsapp_only_when_configured(): void
     {
-        $this->get('/pesan')->assertOk()
+        $this->get('/')->assertOk()
             ->assertSee('Sebelum memesan')
             ->assertSee('Pesan paling lambat H-1')
             ->assertDontSee('wa.me');
 
         config(['catering.kontak.whatsapp' => '081234567890', 'catering.kontak.area_antar' => 'Surabaya']);
 
-        $this->get('/pesan')->assertOk()
+        $this->get('/')->assertOk()
             ->assertSee('https://wa.me/6281234567890', false)
             ->assertSee('Area antar')
             ->assertSee('Surabaya');
     }
 
-    public function test_guest_pages_have_no_login_button_in_header_but_owner_link_in_footer(): void
+    public function test_guest_sees_login_button_in_header_and_cannot_order_from_the_form(): void
     {
-        $html = $this->get('/pesan')->assertOk()->assertSee('Masuk untuk pemilik')->getContent();
+        Menu::factory()->create();
 
-        $this->assertStringNotContainsString('btn-logout', $html);
+        $html = $this->get('/')->assertOk()
+            ->assertSee('href="'.url('/login').'"', false)
+            ->assertSee('Masuk untuk memesan')
+            ->getContent();
+
+        $this->assertStringNotContainsString('id="formPesanan"', $html);
+        $this->assertStringNotContainsString('add-menu', $html);
+        $this->assertStringNotContainsString('action="'.url('/logout').'"', $html);
+    }
+
+    public function test_signed_in_customer_sees_order_form_prefilled_from_profile(): void
+    {
+        $user = User::factory()->pelanggan()->create(['name' => 'Siti Aminah', 'no_hp' => '08111222333', 'alamat' => 'Jl. Kenanga 7']);
+
+        $this->actingAs($user)->get('/')->assertOk()
+            ->assertSee('id="formPesanan"', false)
+            ->assertSee('Siti Aminah')
+            ->assertSee('08111222333')
+            ->assertSee('Jl. Kenanga 7');
     }
 
     public function test_storefront_groups_menu_by_type_and_shows_description(): void
@@ -68,7 +91,7 @@ class PesananTest extends TestCase
         Menu::factory()->create(['nama_menu' => 'Tumpeng Uji', 'jenis' => 'tumpeng', 'deskripsi' => 'Untuk 15 orang']);
         Menu::factory()->create(['nama_menu' => 'Kotak Uji', 'jenis' => 'nasi_kotak']);
 
-        $this->get('/pesan')->assertOk()
+        $this->get('/')->assertOk()
             ->assertSeeInOrder(['Nasi kotak', 'Kotak Uji', 'Tumpeng', 'Tumpeng Uji', 'Untuk 15 orang'])
             ->assertSee('/ kotak')
             ->assertSee('/ tumpeng');
@@ -76,7 +99,7 @@ class PesananTest extends TestCase
 
     public function test_thank_you_page_shows_order_summary_once(): void
     {
-        $this->post('/pesan', $this->pesananPayload());
+        $this->actingAs($this->pelanggan())->post('/pesan', $this->pesananPayload());
         $nomor = Pesanan::first()->no_pesanan;
 
         $this->get('/pesan/terima-kasih')->assertOk()
@@ -86,10 +109,9 @@ class PesananTest extends TestCase
         $this->get('/pesan/terima-kasih')->assertOk()->assertDontSee($nomor);
     }
 
-    public function test_customer_storefront_is_visible_to_signed_in_admin(): void
+    public function test_admin_is_redirected_from_storefront_to_dashboard(): void
     {
-        $this->actingAs($this->admin())
-            ->get('/pesan')->assertOk()->assertSee('Meja penuh rasa.');
+        $this->actingAs($this->admin())->get('/')->assertRedirect('/dashboard');
 
         $this->get('/pesanan/create')->assertOk()->assertDontSee('Meja penuh rasa.');
     }
@@ -152,11 +174,29 @@ class PesananTest extends TestCase
         $this->assertSame('lunas', $pesanan->fresh()->status_bayar->value);
     }
 
-    public function test_public_guest_can_create_order_via_pesan(): void
+    public function test_guest_cannot_create_order_via_pesan(): void
     {
-        $this->post('/pesan', $this->pesananPayload())
+        $this->post('/pesan', $this->pesananPayload())->assertRedirect('/login');
+
+        $this->assertSame(0, Pesanan::count());
+    }
+
+    public function test_customer_can_create_order_and_it_is_linked_to_account(): void
+    {
+        $user = $this->pelanggan();
+
+        $this->actingAs($user)->post('/pesan', $this->pesananPayload())
             ->assertRedirect('/pesan/terima-kasih');
 
         $this->assertSame(1, Pesanan::count());
+        $this->assertSame($user->id, Pesanan::first()->user_id);
+    }
+
+    public function test_admin_cannot_order_via_customer_form(): void
+    {
+        $this->actingAs($this->admin())->post('/pesan', $this->pesananPayload())
+            ->assertRedirect('/dashboard');
+
+        $this->assertSame(0, Pesanan::count());
     }
 }

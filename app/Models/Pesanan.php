@@ -6,6 +6,7 @@ use App\Enums\StatusBayar;
 use App\Enums\StatusPesanan;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -16,6 +17,7 @@ class Pesanan extends Model
     protected $table = 'pesanan';
 
     protected $fillable = [
+        'user_id',
         'no_pesanan',
         'nama_pemesan',
         'no_hp',
@@ -57,6 +59,11 @@ class Pesanan extends Model
 
             $pesanan->no_pesanan = $prefix.str_pad((string) ($urutan + 1), 4, '0', STR_PAD_LEFT);
         });
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function detailPesanan(): HasMany

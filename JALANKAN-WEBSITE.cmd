@@ -36,8 +36,8 @@ if not exist "database\database.sqlite" (
   "%PHP_BIN%" artisan migrate --force
 )
 
-echo CateringKu pelanggan: http://127.0.0.1:8000/pesan
-echo CateringKu admin: http://127.0.0.1:8000/login
+echo CateringKu pelanggan: http://127.0.0.1:8000/  (daftar: /daftar)
+echo CateringKu admin: http://127.0.0.1:8000/login  (admin otomatis ke /dashboard)
 echo Biarkan jendela ini terbuka saat memakai website atau Device Toolbar.
 echo Ctrl+C untuk menghentikan server. Jangan jalankan dua server pada port yang sama.
 "%PHP_BIN%" artisan optimize:clear

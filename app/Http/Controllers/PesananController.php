@@ -7,6 +7,7 @@ use App\Enums\StatusPesanan;
 use App\Models\DetailPesanan;
 use App\Models\Menu;
 use App\Models\Pesanan;
+use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
@@ -46,19 +47,27 @@ class PesananController extends Controller
 
     public function create()
     {
-        return $this->createView('/pesanan');
+        return $this->createView('/pesanan', false);
     }
 
-    public function createPublic()
+    /**
+     * Beranda: etalase menu untuk tamu, etalase + formulir untuk pelanggan
+     * yang sudah masuk. Admin tidak memesan di sini, jadi dikirim ke dashboard.
+     */
+    public function beranda(Request $request)
     {
-        return $this->createView('/pesan');
+        if ($request->user()?->isAdmin()) {
+            return redirect('/dashboard');
+        }
+
+        return $this->createView('/pesan', true);
     }
 
-    private function createView(string $formAction)
+    private function createView(string $formAction, bool $publik)
     {
         $menu = Menu::where('tersedia', true)->orderBy('nama_menu')->get();
 
-        return view('pesanan.create', compact('menu', 'formAction'));
+        return view('pesanan.create', compact('menu', 'formAction', 'publik'));
     }
 
     public function store(Request $request)
@@ -68,25 +77,27 @@ class PesananController extends Controller
         return redirect('/pesanan')->with('ok', "Pesanan {$pesanan->no_pesanan} berhasil dibuat (menunggu konfirmasi).");
     }
 
-    public function storePublic(Request $request)
+    public function storePelanggan(Request $request)
     {
-        $pesanan = $this->persist($request);
+        $pesanan = $this->persist($request, $request->user());
 
         return redirect('/pesan/terima-kasih')
             ->with('ok', "Pesanan {$pesanan->no_pesanan} diterima. Kami akan menghubungi Anda.")
             ->with('pesanan_id', $pesanan->id);
     }
 
-    public function terimaKasih()
+    public function terimaKasih(Request $request)
     {
         // Ringkasan hanya tampil sekali setelah memesan (flash session), tidak lewat URL.
         $id = session('pesanan_id');
-        $pesanan = $id ? Pesanan::with('detailPesanan.menu')->find($id) : null;
+        $pesanan = $id
+            ? Pesanan::with('detailPesanan.menu')->whereBelongsTo($request->user())->find($id)
+            : null;
 
         return view('pesanan.terima-kasih', compact('pesanan'));
     }
 
-    private function persist(Request $request): Pesanan
+    private function persist(Request $request, ?User $pelanggan = null): Pesanan
     {
         $data = $request->validate([
             'nama_pemesan' => ['required', 'string', 'max:100'],
@@ -121,8 +132,9 @@ class PesananController extends Controller
         // BUG-04: retry penomoran jika terjadi bentrok (konkuren).
         for ($attempt = 0; $attempt < 5; $attempt++) {
             try {
-                return DB::transaction(function () use ($data) {
+                return DB::transaction(function () use ($data, $pelanggan) {
                     $pesanan = Pesanan::create([
+                        'user_id' => $pelanggan?->id,
                         'nama_pemesan' => $data['nama_pemesan'],
                         'no_hp' => $data['no_hp'],
                         'alamat_kirim' => $data['alamat_kirim'],

@@ -21,12 +21,21 @@
             <span>CateringKu</span>
         </a>
         @auth
+        @if(auth()->user()->isAdmin())
         <nav class="nav" aria-label="Navigasi utama">
             <a href="{{ url('/dashboard') }}" class="{{ request()->is('dashboard*') ? 'active' : '' }}">Dashboard</a>
             <a href="{{ url('/pesanan') }}" class="{{ request()->is('pesanan*') ? 'active' : '' }}">Pesanan</a>
             <a href="{{ url('/menu') }}" class="{{ request()->is('menu*') ? 'active' : '' }}">Menu</a>
             <a href="{{ url('/laporan/porsi') }}" class="{{ request()->is('laporan*') ? 'active' : '' }}">Laporan</a>
+            <a href="{{ url('/keamanan') }}" class="{{ request()->is('keamanan*') ? 'active' : '' }}">Keamanan</a>
         </nav>
+        @else
+        <nav class="nav" aria-label="Navigasi pelanggan">
+            <a href="{{ url('/') }}" class="{{ request()->is('/') || request()->is('pesan*') ? 'active' : '' }}">Pesan</a>
+            <a href="{{ url('/riwayat') }}" class="{{ request()->is('riwayat*') ? 'active' : '' }}">Riwayat</a>
+            <a href="{{ url('/profil') }}" class="{{ request()->is('profil*') ? 'active' : '' }}">Profil</a>
+        </nav>
+        @endif
         @endauth
         <div class="appbar-actions">
             @auth
@@ -38,6 +47,8 @@
                 @csrf
                 <button type="submit" class="btn btn-sm btn-logout">Keluar</button>
             </form>
+            @else
+            <a href="{{ url('/login') }}" class="btn btn-sm btn-logout">Masuk</a>
             @endauth
         </div>
     </header>
@@ -60,11 +71,15 @@
 
     <footer class="app-footer">
         @auth
-            <span><strong>CateringKu</strong> · Kelola pesanan, sajikan kebahagiaan.</span>
-            <span>Ruang kerja usaha catering Anda</span>
+            @if(auth()->user()->isAdmin())
+                <span><strong>CateringKu</strong> · Kelola pesanan, sajikan kebahagiaan.</span>
+                <span>Ruang kerja usaha catering Anda</span>
+            @else
+                <span><strong>CateringKu</strong> · Nasi kotak, nasi lauk, dan tumpeng untuk acara Anda.</span>
+            @endif
         @else
             <span><strong>CateringKu</strong> · Nasi kotak, nasi lauk, dan tumpeng untuk acara Anda.</span>
-            <a href="{{ url('/login') }}">Masuk untuk pemilik</a>
+            <a href="{{ url('/daftar') }}">Daftar akun pelanggan</a>
         @endauth
     </footer>
 

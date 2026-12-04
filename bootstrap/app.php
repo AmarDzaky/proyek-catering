@@ -15,6 +15,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // keamanan; middleware grup berjalan setelah exception, jadi halaman
         // error tidak pernah sampai ke sana.
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+
+        $middleware->alias(['peran' => \App\Http\Middleware\EnsureRole::class]);
+
+        // Pengguna yang sudah masuk dan membuka /login atau /daftar dikirim ke halaman perannya.
+        $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->homePath() ?? '/');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

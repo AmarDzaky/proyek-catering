@@ -10,7 +10,8 @@ Aplikasi web (PWA) berbasis **Laravel 13** untuk usaha catering rumahan: mencata
 - Rekap porsi per menu (dasar belanja bahan) dan rekap pendapatan harian.
 - Status pesanan (menunggu konfirmasi → diproses → diantar → selesai) & status bayar (belum lunas / lunas).
 - Hapus pesanan bersifat *soft delete* (`deleted_at`) — data tetap tersimpan untuk audit.
-- Login admin (email/username) + pembatasan laju (rate limit) bawaan.
+- Beranda `/` = etalase menu. Memesan wajib punya akun pelanggan (daftar dengan nama, email, nomor HP, alamat rumah); pelanggan punya riwayat pesanan dan profil.
+- Login admin (email/username) + pembatasan laju (rate limit) bawaan. Admin yang login otomatis diarahkan ke `/dashboard`, bukan ke halaman pemesanan.
 - PWA: dapat diinstal & bekerja offline (cache aset).
 
 ## Persyaratan
@@ -74,7 +75,7 @@ Suite PHPUnit memakai SQLite `:memory:` (tanpa perlu setup database terpisah). C
 - `php artisan migrate --force` (menambah kolom `deleted_at`: hapus pesanan bersifat *soft delete*, data tetap tersimpan untuk audit).
 - Batas laju bawaan: login 5/menit per identifier + 30/menit per IP, formulir publik 6/menit + 60/hari per IP.
 
-## Info untuk pelanggan (halaman /pesan)
+## Info untuk pelanggan (beranda `/`)
 
 Isi di `.env` sebelum online; yang dikosongkan tidak ditampilkan. Tanpa WhatsApp, pelanggan tidak punya jalur bertanya selain menunggu telepon.
 
@@ -114,3 +115,22 @@ Keterangan singkat tiap menu (isi paket, jumlah orang yang terlayani) diisi lewa
 ## Kredit
 
 - Ikon: [Lucide](https://lucide.dev), lisensi ISC (komponen `resources/views/components/icon.blade.php`).
+
+## Email (verifikasi akun & lupa password)
+
+Pelanggan wajib memverifikasi email sebelum bisa memesan, dan bisa mengatur ulang password lewat `/forgot-password`. Admin tidak perlu verifikasi.
+
+Isi di `.env` (contoh):
+
+```
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.contoh.com
+MAIL_PORT=587
+MAIL_USERNAME=...
+MAIL_PASSWORD=...
+MAIL_SCHEME=null
+MAIL_FROM_ADDRESS="noreply@domain-anda.com"
+MAIL_FROM_NAME="CateringKu"
+```
+
+Lalu `php artisan config:clear`. `APP_URL` harus sesuai alamat situs, karena dipakai membentuk tautan di email. Dengan `MAIL_MAILER=log`, isi email hanya ditulis ke `storage/logs/laravel.log` (berguna untuk uji lokal). Bila pengiriman gagal, pendaftaran tetap berhasil dan pelanggan bisa menekan "Kirim ulang email" di halaman verifikasi.

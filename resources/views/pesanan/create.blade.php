@@ -3,8 +3,10 @@
 @section('title', 'Buat Pesanan')
 @section('content')
     @php
-        $publik = request()->is('pesan');
+        // $publik: beranda pelanggan (etalase). Tamu hanya melihat etalase; formulir butuh akun.
+        $bisaMemesan = ! $publik || (auth()->check() && auth()->user()->hasVerifiedEmail());
         $waUrl = $publik ? \App\Support\Kontak::whatsappUrl('Halo, saya ingin bertanya sebelum memesan.') : null;
+        $pelanggan = $publik ? auth()->user() : null;
     @endphp
     @if($publik)
         @push('head')
@@ -12,6 +14,7 @@
         @endpush
         @include('pesanan.storefront')
     @endif
+    @if($bisaMemesan)
     <div class="pagehead {{ $publik ? 'storefront-form-title' : '' }}">
         <{{ $publik ? 'h2' : 'h1' }}>Buat Pesanan</{{ $publik ? 'h2' : 'h1' }}>
         <div class="sub">Isi data pemesan dan rincian menu — periksa ringkasan sebelum simpan</div>
@@ -23,10 +26,10 @@
         <div class="card">
             <h2>1 · Data Pemesan</h2>
             <div class="grid2">
-                <div class="field"><label for="nama_pemesan">Nama pemesan *</label><input id="nama_pemesan" type="text" name="nama_pemesan" autocomplete="name" maxlength="100" value="{{ \App\Support\Scalar::str(old('nama_pemesan')) }}" required></div>
-                <div class="field"><label for="no_hp">Nomor HP *</label><input id="no_hp" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" name="no_hp" value="{{ \App\Support\Scalar::str(old('no_hp')) }}" required placeholder="08xxxxxxxxxx"></div>
+                <div class="field"><label for="nama_pemesan">Nama pemesan *</label><input id="nama_pemesan" type="text" name="nama_pemesan" autocomplete="name" maxlength="100" value="{{ \App\Support\Scalar::str(old('nama_pemesan', $pelanggan?->name)) }}" required></div>
+                <div class="field"><label for="no_hp">Nomor HP *</label><input id="no_hp" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" name="no_hp" value="{{ \App\Support\Scalar::str(old('no_hp', $pelanggan?->no_hp)) }}" required placeholder="08xxxxxxxxxx"></div>
             </div>
-            <div class="field"><label for="alamat_kirim">Alamat kirim *</label><textarea id="alamat_kirim" name="alamat_kirim" rows="2" autocomplete="street-address" maxlength="500" required>{{ \App\Support\Scalar::str(old('alamat_kirim')) }}</textarea></div>
+            <div class="field"><label for="alamat_kirim">Alamat kirim *</label><textarea id="alamat_kirim" name="alamat_kirim" rows="2" autocomplete="street-address" maxlength="500" required>{{ \App\Support\Scalar::str(old('alamat_kirim', $pelanggan?->alamat)) }}</textarea></div>
             <div class="grid2">
                 <div class="field"><label for="tanggal_kirim">Tanggal kirim *</label><input id="tanggal_kirim" type="date" min="{{ now()->addDay()->format('Y-m-d') }}" name="tanggal_kirim" value="{{ \App\Support\Scalar::str(old('tanggal_kirim', now()->addDay()->format('Y-m-d'))) }}" aria-describedby="tanggalBaca" required><div class="hint tanggal-baca" id="tanggalBaca" aria-live="polite"></div></div>
                 <div class="field"><label for="catatan">Catatan (opsional)</label><input id="catatan" type="text" name="catatan" value="{{ \App\Support\Scalar::str(old('catatan')) }}"></div>
@@ -78,9 +81,11 @@
             <a href="#formPesanan" class="btn btn-terra" id="barGo">Isi data pesanan <x-icon name="arrow-right" :size="18" /></a>
         </div>
     @endif
+    @endif
 
 @endsection
 
+@if($bisaMemesan)
 @push('scripts')
 <script nonce="{{ $cspNonce ?? '' }}">
 const MENU = {{ Illuminate\Support\Js::from($menu->map(fn($m) => ['id'=>$m->id,'nama'=>$m->nama_menu,'harga' => floatval($m->harga_satuan)])) }};
@@ -359,3 +364,4 @@ initRows();
 update();
 </script>
 @endpush
+@endif
