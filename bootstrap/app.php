@@ -11,6 +11,10 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Di belakang proxy Vercel: hormati X-Forwarded-Proto supaya
+        // url()/asset() menghasilkan https (tanpa ini CSS/gambar
+        // terblokir browser sebagai mixed content).
+        $middleware->trustProxies(at: '*');
         // Global (bukan hanya grup web) supaya 404/419/500 ikut membawa header
         // keamanan; middleware grup berjalan setelah exception, jadi halaman
         // error tidak pernah sampai ke sana.
