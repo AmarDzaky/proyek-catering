@@ -1,0 +1,14 @@
+.git
+vendor
+node_modules
+.vercel
+.env
+.env.*
+!.env.example
+database/*.sqlite
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+public/hot
+public/storage
