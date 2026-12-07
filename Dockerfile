@@ -22,7 +22,9 @@ COPY . .
 RUN composer install --no-dev --no-interaction --optimize-autoloader \
     && mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache storage/logs bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache \
-    && chmod -R 775 storage bootstrap/cache
+    && chmod -R 775 storage bootstrap/cache \
+    && chmod +x docker-entrypoint.sh
 
 EXPOSE 80
+ENTRYPOINT ["/bin/sh", "/var/www/html/docker-entrypoint.sh"]
 CMD ["apache2-foreground"]
